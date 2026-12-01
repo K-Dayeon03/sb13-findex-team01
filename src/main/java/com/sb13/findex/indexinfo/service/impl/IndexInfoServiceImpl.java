@@ -2,7 +2,7 @@ package com.sb13.findex.indexinfo.service.impl;
 
 import com.sb13.findex.indexdata.service.IndexDataService;
 import com.sb13.findex.indexinfo.dto.command.IndexInfoCreateCommand;
-import com.sb13.findex.indexinfo.dto.command.IndexInfoSearchCondition;
+import com.sb13.findex.indexinfo.dto.condition.IndexInfoSearchCondition;
 import com.sb13.findex.indexinfo.dto.command.IndexInfoUpdateCommand;
 import com.sb13.findex.indexinfo.dto.response.CursorPageResponse;
 import com.sb13.findex.indexinfo.dto.response.IndexInfoResponse;
@@ -28,15 +28,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@Transactional(readOnly = true)
-@RequiredArgsConstructor
-@Slf4j
+@Transactional(readOnly = true) //모든 메서드는 읽기 전용 기본값
+@RequiredArgsConstructor //final 필드 4개를 생성자로 주입
+@Slf4j //로그를 쓸 수 있게 해준다.
 public class IndexInfoServiceImpl implements IndexInfoService {
 
-    private final IndexInfoRepository indexInfoRepository;
-    private final AutoSyncConfigService autoSyncConfigService;
-    private final IndexDataService indexDataService;
-    private final SyncJobReferenceService syncJobReferenceService;
+    private final IndexInfoRepository indexInfoRepository; //내 전용 창고
+    private final AutoSyncConfigService autoSyncConfigService; //자동 연동 부서
+    private final IndexDataService indexDataService; //지수 데이터 부서
+    private final SyncJobReferenceService syncJobReferenceService; //동기화 이력 부서
 
     @Override
     public CursorPageResponse<IndexInfoResponse> search(IndexInfoSearchCondition condition) {
@@ -77,7 +77,7 @@ public class IndexInfoServiceImpl implements IndexInfoService {
     @Override
     @Transactional
     public IndexInfoResponse create(IndexInfoCreateCommand command) {
-
+        //지수 분류명 앞뒤 공백 제거
         String indexClassification = command.indexClassification().strip();
         String indexName = command.indexName().strip();
 
@@ -86,7 +86,7 @@ public class IndexInfoServiceImpl implements IndexInfoService {
         )) {
             throw new DuplicateIndexInfoException();
         }
-        IndexInfo indexInfo = IndexInfo.create(
+        IndexInfo indexInfo = IndexInfo.create( //사라미 만든 지수
                 indexClassification,
                 indexName,
                 command.employedItemsCount(),
@@ -96,15 +96,15 @@ public class IndexInfoServiceImpl implements IndexInfoService {
                 command.favorite()
         );
 
-        IndexInfo savedIndexInfo = indexInfoRepository.save(indexInfo);
+        IndexInfo savedIndexInfo = indexInfoRepository.save(indexInfo); //DB insert
         autoSyncConfigService.create(
-                new AutoSyncConfigCommand(
+                new AutoSyncConfigCommand( //자동 연동 설정"꺼짐"으로 같이 생성
                         savedIndexInfo,
                         false
                 )
         );
 
-        return IndexInfoMapper.toResponse(savedIndexInfo);
+        return IndexInfoMapper.toResponse(savedIndexInfo); //엔터티 -> 영수증
     }
 
     @Override
@@ -169,6 +169,7 @@ public class IndexInfoServiceImpl implements IndexInfoService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    //Propagation.REQUIRES_NEW)는 바깥에 트랜잭션이 있어도 무시하고, 나만의 새 트랜잭션을 열어서 긑나면 바로 확정
     public void saveOrUpdateOpenApiInfo(
             IndexInfoCreateCommand command
     ) {

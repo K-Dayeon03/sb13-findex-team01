@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
-@RestController
+@RestController //요청을 받고, 돌려주는 값을 Json으로 바꿔 응답하는 클래스
 @RequestMapping("/api/index-infos")
-@RequiredArgsConstructor
+@RequiredArgsConstructor //final 필드(서비스)를 스프링이 생성자로 넣어줌
 public class IndexInfoController implements IndexInfoApi {
 
     private final IndexInfoService indexInfoService;

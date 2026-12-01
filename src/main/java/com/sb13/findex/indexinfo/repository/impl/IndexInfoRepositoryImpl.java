@@ -5,7 +5,7 @@ import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.*;
 import com.querydsl.core.types.dsl.*;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import com.sb13.findex.indexinfo.dto.command.*;
+import com.sb13.findex.indexinfo.dto.condition.IndexInfoSearchCondition;
 import com.sb13.findex.indexinfo.dto.response.*;
 import com.sb13.findex.indexinfo.entity.*;
 import com.sb13.findex.indexinfo.repository.IndexInfoRepositoryCustom;
@@ -29,6 +29,15 @@ public class IndexInfoRepositoryImpl
     지수 정보 목록 조회
     검색 조건과 커서를 적용하고
     요청한 사이즈보다 1개 더 조회합니다.
+     */
+    //이 메서드는 재로(조건, 정렬)을 다른 메서드에서 받아 조립만 한다. 실제로 만들어지는 SQL모양은ㄴ 아래와 같다.
+
+    /**
+     *SELECT * FROM index_info
+     * WHERE (검색 조건) AND (책갈피 조건)
+     * ORDER BY index_name ASC, id ASC
+     * LIMIT 11
+     * 1개를 더 가져오는 이유는 서비스가 11개 왔네? 다음 페이지가 있구나를 추가 쿼리 없이 알기 위해서이다.
      */
     @Override
     public List<IndexInfo> searchIndexInfo(
@@ -55,8 +64,8 @@ public class IndexInfoRepositoryImpl
     private BooleanBuilder filterCondition(
             IndexInfoSearchCondition condition
     ) {
-        BooleanBuilder builder = new BooleanBuilder();
-
+        BooleanBuilder builder = new BooleanBuilder(); //빈 조건 바구니(비어있으면 "조건 없음")
+        //1. 분류명 값이 있고, 공백만 있는게 아니면
         if (condition.indexClassification() != null
                 && !condition.indexClassification().isBlank()) {
 
@@ -121,11 +130,25 @@ public class IndexInfoRepositoryImpl
 
             case EMPLOYED_ITEMS_COUNT -> compareCursor(
                     indexInfo.employedItemsCount,
-                    Integer.valueOf(condition.cursor()),
+                    parseIntegerCursor(condition.cursor()),   // 변경: Integer.valueOf(...) 대신 새 메서드 호출
                     condition.idAfter(),
                     ascending
             );
         };
+    }
+    /**
+     * 채용 종목 수 정렬의 커서는 숫자여야 합니다.
+     * 숫자로 바꿀 수 없는 값이 오면 사용자 요청 오류(400)로 처리합니다.
+     */
+    private Integer parseIntegerCursor(String cursor) {
+        try {
+            return Integer.valueOf(cursor.strip());   // " 200 " 처럼 앞뒤 공백이 있어도 OK
+        } catch (NumberFormatException e) {           // "abc", "1.5", 너무 큰 수 등
+            throw new InvalidRequestException(
+                    "채용 종목 수 정렬의 cursor는 숫자여야 합니다: " + cursor,
+                    e                                  // 원래 예외도 같이 넘겨서 원인 추적 가능
+            );
+        }
     }
 
     /**

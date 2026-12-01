@@ -24,6 +24,7 @@ public record IndexInfoCreateRequest(
         BigDecimal baseIndex,
         boolean favorite
 ) {
+    //주방용 주문서로 옮기기
     public IndexInfoCreateCommand toCommand() {
         return new IndexInfoCreateCommand(
                 indexClassification,
