@@ -10,14 +10,4 @@ public record IndexInfoUpdateCommand(
         LocalDate basePointInTime,
         BigDecimal baseIndex,
         Boolean favorite
-) {
-
-    public static IndexInfoUpdateCommand from(IndexInfoUpdateRequest request) {
-        return new IndexInfoUpdateCommand(
-                request.employedItemsCount(),
-                request.basePointInTime(),
-                request.baseIndex(),
-                request.favorite()
-        );
-    }
-}
+) { }

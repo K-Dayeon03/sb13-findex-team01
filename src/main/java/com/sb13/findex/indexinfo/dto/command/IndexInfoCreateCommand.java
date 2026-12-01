@@ -12,19 +12,4 @@ public record IndexInfoCreateCommand(
         LocalDate basePointInTime,
         BigDecimal baseIndex,
         boolean favorite
-) {
-
-    // Request -> Command
-    public static IndexInfoCreateCommand from(
-            IndexInfoCreateRequest request
-    ) {
-        return new IndexInfoCreateCommand(
-                request.indexClassification(),
-                request.indexName(),
-                request.employedItemsCount(),
-                request.basePointInTime(),
-                request.baseIndex(),
-                request.favorite()
-        );
-    }
-}
+) { }

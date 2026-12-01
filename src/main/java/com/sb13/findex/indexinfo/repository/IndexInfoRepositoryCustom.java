@@ -1,6 +1,6 @@
 package com.sb13.findex.indexinfo.repository;
 
-import com.sb13.findex.indexinfo.dto.command.*;
+import com.sb13.findex.indexinfo.dto.condition.IndexInfoSearchCondition;
 import com.sb13.findex.indexinfo.dto.response.*;
 import com.sb13.findex.indexinfo.entity.*;
 

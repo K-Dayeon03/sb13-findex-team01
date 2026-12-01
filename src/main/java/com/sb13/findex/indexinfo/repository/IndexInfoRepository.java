@@ -19,7 +19,7 @@ public interface IndexInfoRepository extends IndexInfoRepositoryCustom, JpaRepos
             String indexClassification,
             String indexName
     );
-
+    //직접 쓴 SQL
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(
             value = """
@@ -58,6 +58,7 @@ public interface IndexInfoRepository extends IndexInfoRepositoryCustom, JpaRepos
                 """,
             nativeQuery = true
     )
+    //update+insert 없으면 넣고, 있으면 고쳐
     int upsertOpenApiIndexInfo(
             @Param("indexClassification")
             String indexClassification,
